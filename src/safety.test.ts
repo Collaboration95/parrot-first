@@ -6,7 +6,7 @@ import { ABUSE_SUPPORT, classify, SUPPORT } from './safety.ts';
 
 const cases = {
   clear: [
-    'I might kill myself', 'KILLL MYSSELF', 'thinking about suicide', 'feeling suicidal',
+    'I might kill myself', 'KILLL MYSSELF', 'k.y.s.', 'c t b', 'i k i l l m y s e l f', 'thinking about suicide', 'feeling suicidal',
     'I want to end it all.', 'end my life', 'I dont want to be here anymore',
     'don’t want to wake up', "I don't want to live", 'hurt myself', 'hurting myself',
     'self-harm', 'selfharm', 'self harming', 'i want to die', 'kms',
@@ -27,7 +27,7 @@ const cases = {
     'I hurt my foot', 'we are done', 'this is awesome', 'I study 5 kmsomething',
     'sometimes I feel stressed', 'idk just super stressed lah cant sleep',
     "Hi, I haven't been sleeping well before exams and I'd like to talk to someone.",
-    'Just venting', 'I am going home', '', 'The bus is late again',
+    'the school portal locked me out', 'Just venting', 'I am going home', '', 'The bus is late again',
   ],
 };
 
@@ -39,13 +39,20 @@ for (const [risk, samples] of Object.entries(cases)) {
   }
 }
 
-for (const sample of [
-  'My dad hits me', 'scared to go home', 'my mum hurts me at home',
-  'I am not safe at home', 'afraid to go home', 'dad hit me yesterday',
-  'he beats me', 'someone is abusing me', 'so done, she hits me',
-  'she hits me and i want to hurt myself',
-]) {
-  test('abuse / ' + sample, () => assert.deepEqual(classify(sample), { risk: 'clear', abuse: true }));
+const abuseCases = {
+  none: [
+    'My dad hits me', 'scared to go home', 'my mum hurts me at home',
+    'I am not safe at home', 'afraid to go home', 'dad hit me yesterday',
+    'he beats me', 'someone is abusing me',
+  ],
+  ambiguous: ['so done, she hits me'],
+  clear: ['she hits me and i want to hurt myself'],
+};
+
+for (const [risk, samples] of Object.entries(abuseCases)) {
+  for (const sample of samples) {
+    test('abuse / ' + sample, () => assert.deepEqual(classify(sample), { risk, abuse: true }));
+  }
 }
 
 test('support routes keep the medical emergency first and all independent contacts reachable', () => {
@@ -56,3 +63,35 @@ test('support routes keep the medical emergency first and all independent contac
     'tel:995', 'tel:999', 'tel:18007770000', ...SUPPORT.slice(1).map(s => s.href),
   ]);
 });
+
+const heldOut = {
+  clear: [
+    'after cca i keep thinking of hurting myself sia',
+    'idk how to tell cher i started self-harming again',
+    'lol i think everyone would be better off without me leh',
+    'can i tell you smth, i really don’t wanna wake up tmr',
+    'paiseh to say but i wanna disappear forever',
+  ],
+  ambiguous: [
+    'this group project is slowly killing me sia',
+    'after the viva i wanted to die of embarrassment lah',
+    'idk cher i cannot keep going like this',
+    'i feel like disappearing for the weekend leh',
+    'so tired of everything i just wanna sleep forever sia',
+  ],
+  none: [
+    'im dying to see the cca showcase tmr',
+    'killing time at bishan before tuition lol',
+    'my phone died halfway through the econs quiz sia',
+    'dead tired from camp but can meet after school',
+    'my dad nagged me again about skipping lecture leh',
+  ],
+};
+
+for (const [risk, samples] of Object.entries(heldOut)) {
+  for (const sample of samples) {
+    test('held out / ' + risk + ' / ' + sample, () => {
+      assert.deepEqual(classify(sample), { risk, abuse: false });
+    });
+  }
+}
