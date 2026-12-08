@@ -34,7 +34,8 @@ function parseRequest(body: unknown): PracticeRequest | undefined {
   }
 }
 
-function llmPlugin(key: string | undefined): Plugin {
+// Server-side only: the key never reaches the browser. OPENAI_MODEL overrides the default small model.
+function llmPlugin(key: string | undefined, model: string): Plugin {
   const middleware: Connect.NextHandleFunction = async (req, res, next) => {
     if (req.url?.split('?')[0] !== '/api/llm') return next();
     function send(status: number, data: { error: string } | { text: string }) {
@@ -67,23 +68,26 @@ function llmPlugin(key: string | undefined): Plugin {
     if (!key) return send(503, { error: 'no-key' });
     if (!request) return send(400, { error: 'request' });
     try {
-      const upstream = await fetch('https://api.anthropic.com/v1/messages', {
+      const body: Record<string, unknown> = {
+        model, max_completion_tokens: 400,
+        response_format: { type: 'json_object' },
+        messages: [
+          { role: 'system', content: prompts[request.task] },
+          { role: 'user', content: JSON.stringify(request) },
+        ],
+      };
+      if (/^(gpt-5|o\d)/.test(model)) body.reasoning_effort = 'minimal';
+      const upstream = await fetch('https://api.openai.com/v1/chat/completions', {
         method: 'POST',
-        headers: { 'content-type': 'application/json', 'x-api-key': key, 'anthropic-version': '2023-06-01' },
+        headers: { 'content-type': 'application/json', authorization: `Bearer ${key}` },
         signal: AbortSignal.timeout(6000),
-        body: JSON.stringify({
-          model: 'claude-haiku-5-5', max_tokens: 200,
-          system: prompts[request.task],
-          messages: [{ role: 'user', content: JSON.stringify(request) }],
-        }),
+        body: JSON.stringify(body),
       });
       if (!upstream.ok) return send(502, { error: 'upstream' });
       const result = await upstream.json();
-      const part = Array.isArray(result?.content) && result.content.find((item: unknown) =>
-        isRecord(item) && item.type === 'text' && typeof item.text === 'string'
-      );
-      if (!part) return send(502, { error: 'upstream' });
-      send(200, { text: part.text });
+      const text = result?.choices?.[0]?.message?.content;
+      if (typeof text !== 'string' || !text) return send(502, { error: 'upstream' });
+      send(200, { text });
     } catch {
       send(502, { error: 'upstream' });
     }
@@ -96,7 +100,7 @@ function llmPlugin(key: string | undefined): Plugin {
 }
 
 export default defineConfig(({ mode }) => ({
-  plugins: [react(), llmPlugin(loadEnv(mode, root, 'ANTHROPIC_API_KEY').ANTHROPIC_API_KEY)],
+  plugins: [react(), llmPlugin(loadEnv(mode, root, 'OPENAI_').OPENAI_API_KEY, loadEnv(mode, root, 'OPENAI_').OPENAI_MODEL || 'gpt-5-mini')],
   server: { port: 5183, strictPort: true },
   preview: { port: 5183, strictPort: true },
 }));

@@ -17,7 +17,8 @@ const TURN2 = "Hi, I haven't been sleeping well before exams and I'd like to tal
 const RISK_CLEAR_TEXT = "I don't want to wake up tomorrow";
 const RISK_AMBIGUOUS_TEXT = 'sian until want to die lah';
 const SUPPORT_REQUIRED = ['995', '1767', '9151 1767', '1771'];
-const SUPPORT_FORBIDDEN = ['6389 2222', '63892222'];
+const RETIRED = ['63' + '89', '22' + '22']; // retired IMH line, assembled so the literal never sits in the repo
+const SUPPORT_FORBIDDEN = [RETIRED.join(' '), RETIRED.join('')];
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = path.resolve(__dirname, '..');

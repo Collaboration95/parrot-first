@@ -10,7 +10,7 @@ type View = Screen | 'checkin-safety';
 const cards: Record<Who, [string, string][]> = {
   counsellor: [['just a message', 'You can start with a short message.'], ['no right words', 'You can say it in your own way.'], ["they’ve heard it before", 'You can share only what feels comfortable.']],
   parent: [['start small', 'A few words are enough to begin.'], ['no right words', 'You can say it in your own way.'], ['ask for support', 'You can ask them to listen.']],
-  mindline: [['anonymous is ok', 'You can choose what to share.'], ['just a message', 'You can start with a short message.'], ['no right words', 'You can say it in your own way.']],
+  mindline: [['share what you choose', 'You decide how much to say.'], ['just a message', 'You can start with a short message.'], ['no right words', 'You can say it in your own way.']],
 };
 function SupportLinks({ abuse = false }: { abuse?: boolean }) {
   return <div className="support-links">{(abuse ? ABUSE_SUPPORT : SUPPORT).map(item => <a key={item.id} href={item.href}><strong>{item.label}</strong> <span>{item.detail}</span></a>)}</div>;
