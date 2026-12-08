@@ -6,3 +6,4 @@ BLOCKED: both keys in .env.local are rejected (checked 20:5x SGT). OpenAI → 40
 - 2026-12-08 20:20 · R1 · launched: logic (Astra), flow (Terra), Pip+design (Opus), shots (Neon), red-team phrases (Neon), README plan (Neon). Test glob fixed on main.
 - 2026-12-08 20:07 · R1 · merged flow+logic+shots+redteam+README plan; build/76 tests/20 shots green. Sol R1 check running; design (Pip) pending.
 - 2026-12-08 20:10 · R1 · Sol FAIL: safety recall 24/49 clear, abuse 9/21; Pip placeholder; dialog focus. Switched proxy to OpenAI; keys invalid (BLOCKED). Launching R2 safety hardening.
+- 2026-12-08 20:11 · R2 · merged Opus Pip (7 poses) + DESIGN.md. Running: Astra safety hardening, Opus full restyle + wow + dialog focus/counsellor route/echo label.
