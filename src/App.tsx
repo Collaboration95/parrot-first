@@ -1,32 +1,24 @@
 import { useEffect, useRef, useState } from 'react';
 import type { Screen, Turn, Who } from './types.ts';
 import { isDemoMode, pipOpener, pipReply, starter, bestLine } from './llm.ts';
-import { classify } from './safety.ts';
+import { classify, SUPPORT, ABUSE_SUPPORT } from './safety.ts';
+import { markPractised, shouldCheckIn } from './store.ts';
 import { CHANNELS, copyLocal } from './channels.ts';
 import Pip from './components/Pip.tsx';
 
 type View = Screen | 'checkin-safety';
-type Contact = { label: string; href: string };
-const support: Contact[] = [
-  { label: 'Emergency medical help · 995', href: 'tel:995' },
-  { label: 'SOS · 1767', href: 'tel:1767' },
-  { label: 'SOS CareText WhatsApp · 9151 1767', href: 'https://wa.me/6591511767' },
-  { label: 'mindline · 1771', href: 'tel:1771' },
-  { label: 'mindline WhatsApp · +65 6669 1771', href: 'https://wa.me/6566691771' },
-];
-const abuseSupport: Contact[] = [support[0], { label: 'Police · 999', href: 'tel:999' }, { label: 'NAVH · 1800 777 0000', href: 'tel:18007770000' }, ...support.slice(1)];
 const cards: Record<Who, [string, string][]> = {
   counsellor: [['just a message', 'You can start with a short message.'], ['no right words', 'You can say it in your own way.'], ["they’ve heard it before", 'You can share only what feels comfortable.']],
   parent: [['start small', 'A few words are enough to begin.'], ['no right words', 'You can say it in your own way.'], ['ask for support', 'You can ask them to listen.']],
   mindline: [['anonymous is ok', 'You can choose what to share.'], ['just a message', 'You can start with a short message.'], ['no right words', 'You can say it in your own way.']],
 };
 function SupportLinks({ abuse = false }: { abuse?: boolean }) {
-  return <div className="support-links">{(abuse ? abuseSupport : support).map(item => <a key={item.href} href={item.href}>{item.label}</a>)}</div>;
+  return <div className="support-links">{(abuse ? ABUSE_SUPPORT : SUPPORT).map(item => <a key={item.id} href={item.href}><strong>{item.label}</strong> <span>{item.detail}</span></a>)}</div>;
 }
 
 export default function App() {
   const params = new URLSearchParams(window.location.search);
-  const [screen, setScreen] = useState<View>(params.get('checkin') === '1' ? 'checkin' : 'pick');
+  const [screen, setScreen] = useState<View>(() => params.get('checkin') === '1' || shouldCheckIn() ? 'checkin' : 'pick');
   const [who, setWho] = useState<Who>('counsellor');
   const [turns, setTurns] = useState<Turn[]>([]);
   const [input, setInput] = useState('');
@@ -79,7 +71,7 @@ export default function App() {
   async function handoff() {
     const copied = await copyLocal(line);
     if (!copied) { setToast('Copy failed. Please copy your line.'); return; }
-    setCopiedLine(line); setToast('copied');
+    setCopiedLine(line); setToast('copied'); markPractised(who);
     if (isDemoMode()) { setComposer(''); setDemoSent(false); setScreen('composer'); }
     else window.location.href = CHANNELS[who].href;
   }
