@@ -46,7 +46,7 @@ export default function App() {
   const deck = useRef<HTMLDivElement>(null);
   useEffect(() => { if (!toast) return; const timer = window.setTimeout(() => setToast(''), 3000); return () => window.clearTimeout(timer); }, [toast]);
   const count = turns.filter(t => t.from === 'you').length;
-  const showSupport = (isAbuse = false) => { setAbuse(isAbuse); setSupportOpen(true); };
+  const showSupport = (isAbuse = false) => { if (isAbuse) setAbuse(true); setSupportOpen(true); };
   function choose(choice: Who) { setWho(choice); setCard(0); setTurns([]); setInput(''); setHelpVisible(false); setStopped(false); setScreen('cards'); }
   function start() { setTurns([{ from: 'pip', text: pipOpener(who) }]); setScreen('practice'); }
   function moveCard(index: number) {
@@ -69,9 +69,10 @@ export default function App() {
     if (busy || count < 2) return;
     setBusy(true);
     try {
-      const candidate = await bestLine(turns);
+      const candidate = (await bestLine(turns)).trim();
       const originals = turns.filter(t => t.from === 'you').map(t => t.text);
-      setLine(originals.includes(candidate) ? candidate : originals[originals.length - 1] || '');
+      if (!candidate || !originals.some(text => text.includes(candidate))) { setHelpVisible(true); showSupport(abuse); return; }
+      setLine(candidate);
       setScreen('echo');
     } finally { setBusy(false); }
   }
@@ -111,7 +112,7 @@ export default function App() {
       <p className="role-label">Pip · practice partner · {who === 'parent' ? 'not your parent' : who === 'mindline' ? 'not mindline' : 'not your counsellor'}</p>
       <button className="pip-button" data-testid="pip-wing" aria-label="Tap Pip's wing for a starter" onClick={() => { setInput(starter(who)); setWing(true); }}><Pip pose={wing ? 'wing' : 'headset'} size={106} /></button>
       <div className="chat" aria-live="polite">{turns.map((turn, i) => <p key={i} className={`bubble ${turn.from}`}>{turn.text}</p>)}{busy && <p>One moment…</p>}</div>
-      {helpVisible && <SupportLinks />}
+      {helpVisible && <SupportLinks abuse={abuse} />}
       {count < 3 && !stopped && <div className="input-row"><textarea aria-label="Your practice message" data-testid="practice-input" value={input} onChange={e => setInput(e.target.value)} /><button data-testid="practice-send" disabled={busy || !input.trim()} onClick={submitTurn}>send</button></div>}
       {count >= 2 && !stopped && <button className="primary" data-testid="hear-it-back" disabled={busy} onClick={echo}>hear it back</button>}
     </section>}
