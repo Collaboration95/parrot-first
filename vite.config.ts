@@ -63,7 +63,7 @@ function llmPlugin(key: string | undefined, model: string): Plugin {
 
     if (request) {
       const inputs = request.task === 'pipReply' ? request.turns : request.sentences;
-      if (inputs.some(input => classify(input.text).risk !== 'none')) return send(409, { error: 'risk' });
+      if (inputs.map(input => classify(input.text)).some(({ risk, abuse }) => risk !== 'none' || abuse)) return send(409, { error: 'risk' });
     }
     if (!key) return send(503, { error: 'no-key' });
     if (!request) return send(400, { error: 'request' });

@@ -51,7 +51,7 @@ test('risk in earlier turns blocks both network calls and echo', async () => {
   } finally { globalThis.fetch = original; }
 });
 
-test('validated live replies, verbatim selection, and cached fallback', async () => {
+test('invalid live selections suppress the echo and the next valid selection still works', async () => {
   const original = globalThis.fetch;
   let calls = 0;
   let output: unknown = { reply: 'What would you like to share?' };
@@ -67,11 +67,17 @@ test('validated live replies, verbatim selection, and cached fallback', async ()
     assert.equal(await pipReply('counsellor', history), 'What would you like to share?');
     output = { index: 0 };
     assert.equal(await bestLine(history), history[0].text);
-    output = { index: 'an invented line' };
+    const invalid = [null, [], {}, { text: 'invented' }, { index: '1' },
+      { index: -1 }, { index: 2 }, { index: 0.5 }, { index: 0, text: 'invented' }];
+    for (output of invalid) assert.equal(await bestLine(history), '');
+    output = { index: 1 };
     assert.equal(await bestLine(history), hero);
-    assert.equal(isDemoMode(), true);
-    assert.equal(await bestLine(history), hero);
-    assert.equal(calls, 3);
+    assert.equal(calls, invalid.length + 3);
+    for (const response of [new Response('bad json'), Response.json({}), Response.json({ text: 'bad json' })]) {
+      globalThis.fetch = async () => response;
+      assert.equal(await bestLine(history), '');
+      assert.equal(isDemoMode(), false);
+    }
   } finally { globalThis.fetch = original; }
 });
 
@@ -134,4 +140,15 @@ test('forced demo skips the server, and a missing key disables later attempts', 
     if (previous) Object.defineProperty(globalThis, 'location', previous);
     else Reflect.deleteProperty(globalThis, 'location');
   }
+});
+
+test('a dropped connection uses the scripted pick', async () => {
+  const original = globalThis.fetch;
+  try {
+    globalThis.fetch = async () => { throw new TypeError('offline'); };
+    const path = './llm.ts?offline-page';
+    const adapter: typeof import('./llm.ts') = await import(path);
+    assert.equal(await adapter.bestLine(history), hero);
+    assert.equal(adapter.isDemoMode(), true);
+  } finally { globalThis.fetch = original; }
 });
