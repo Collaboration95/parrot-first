@@ -1,0 +1,477 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Parrot First — Wireframe</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='14' fill='%232F9E44'/></svg>">
+<style>
+  :root {
+    --page: #F3F0E8; --phone: #FCFBF8; --ink: #1B241E; --muted: #4E5C53;
+    --soft: #EFECE4; --border: #DFDCD2; --accent: #2F9E44; --accent-btn: #1F7A32;
+    --accent-soft: #E7F5EA; --accent-ink: #165924; --wa-bg: #EFEAE2; --wa-bar: #F7F5F0;
+    --font: ui-rounded, "SF Pro Rounded", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { min-height: 100dvh; background: var(--page); color: var(--ink); font-family: var(--font); display: grid; place-items: center; padding: 14px; -webkit-font-smoothing: antialiased; }
+  button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+  button:focus-visible { outline: 2.5px solid var(--accent-btn); outline-offset: 2px; }
+
+  .phone { width: min(390px, 100%); height: min(780px, calc(100dvh - 28px)); background: var(--phone); border: 1.5px solid var(--border); border-radius: 32px; display: flex; flex-direction: column; overflow: hidden; }
+  .stage { flex: 1; position: relative; overflow: hidden; }
+  .screen { position: absolute; inset: 0; padding: 26px 24px 12px; display: flex; flex-direction: column; align-items: center; justify-content: space-between; opacity: 0; visibility: hidden; pointer-events: none; transform: translateX(12px); transition: opacity .2s ease, transform .2s ease, visibility 0s linear .2s; }
+  .screen.active { opacity: 1; visibility: visible; pointer-events: auto; transform: translateX(0); transition: opacity .2s ease, transform .2s ease, visibility 0s; }
+  .screen.is-wa { padding: 0; }
+
+  .title { font-size: 20px; font-weight: 650; letter-spacing: -.02em; text-align: center; line-height: 1.25; }
+  .role-label { font-size: 13px; font-weight: 600; color: var(--accent-ink); letter-spacing: -.01em; }
+  .btn-primary { width: 100%; padding: 15px 20px; border-radius: 14px; background: var(--accent-btn); color: #fff; font-size: 16px; font-weight: 650; text-align: center; transition: transform .12s ease, background .15s ease; }
+  .btn-primary:hover { background: #19662A; }
+  .btn-primary:active { transform: scale(.985); }
+  .btn-ghost { padding: 10px 16px; border-radius: 12px; color: var(--muted); font-size: 14px; font-weight: 600; }
+
+  /* Pip animations */
+  .pip-wrap { position: relative; display: grid; place-items: center; }
+  .pip-svg { display: block; overflow: visible; }
+  .pip-bob { animation: bob 2.6s ease-in-out infinite; transform-origin: 58px 94px; }
+  .pip-bounce { animation: bounce 1.4s ease-in-out infinite; transform-origin: 58px 94px; }
+  .pip-beckon { animation: beckon 1.7s ease-in-out infinite; transform-origin: 83px 63px; }
+  .pip-wing-hop { animation: winghop .45s ease; transform-origin: 83px 63px; }
+  .pip-wave-wing { animation: wave 1.1s ease-in-out infinite; transform-origin: 83px 63px; }
+  .echo-outer { animation: echo 1.4s ease-out infinite; transform-origin: 58px 54px; }
+  @keyframes bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3.5px); } }
+  @keyframes bounce { 0%, 100% { transform: translateY(0) scale(1); } 35% { transform: translateY(-7px) scale(1.03); } 65% { transform: translateY(-1px) scale(.99); } }
+  @keyframes beckon { 0%, 100% { transform: rotate(-36deg); } 50% { transform: rotate(-54deg); } }
+  @keyframes winghop { 0% { transform: rotate(-36deg); } 45% { transform: rotate(-68deg) translateY(-3px); } 100% { transform: rotate(-36deg); } }
+  @keyframes wave { 0%, 100% { transform: rotate(-34deg); } 50% { transform: rotate(-62deg); } }
+  @keyframes echo { 0% { opacity: .25; transform: scale(.94); } 45% { opacity: .95; } 100% { opacity: .2; transform: scale(1.1); } }
+
+  /* Screen 1: Pick who */
+  .s1-head { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+  .s1-cluster { display: flex; flex-direction: column; align-items: center; gap: 18px; width: 100%; margin: auto 0; }
+  .perch-stack { display: flex; flex-direction: column; align-items: center; }
+  .perch-stack .pip-wrap { margin-bottom: -14px; z-index: 2; }
+  .round-row { display: flex; gap: 18px; justify-content: center; }
+  .round-choice { width: 112px; height: 112px; border-radius: 50%; border: 1.5px solid var(--border); background: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 14.5px; font-weight: 650; text-align: center; line-height: 1.2; padding: 10px; transition: border-color .15s, background .15s, transform .15s; }
+  .round-choice.hero { width: 132px; height: 132px; font-size: 15.5px; }
+  .round-choice.selected, .round-choice:hover { border-color: var(--accent-btn); background: var(--accent-soft); color: var(--accent-ink); }
+  .round-choice:active { transform: scale(.96); }
+  .round-sub { font-size: 12.5px; font-weight: 500; color: var(--muted); }
+
+  /* Screen 2: Swipeable cards */
+  .deck-wrap { width: calc(100% + 48px); margin: auto -24px; }
+  .deck { display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; width: 100%; padding: 10px calc(50% - 125px) 14px; }
+  .deck::-webkit-scrollbar { display: none; }
+  .card { flex: 0 0 250px; scroll-snap-align: center; background: #fff; border: 1.5px solid var(--border); border-radius: 20px; padding: 30px 22px; display: flex; flex-direction: column; align-items: center; gap: 16px; text-align: center; transition: border-color .15s; }
+  .card.is-front { border-color: var(--accent-btn); }
+  .card-label { font-size: 18px; font-weight: 650; letter-spacing: -.01em; }
+  .card-dots { display: flex; justify-content: center; gap: 6px; margin-top: 6px; }
+  .card-dot { width: 16px; height: 4px; border-radius: 99px; background: var(--border); transition: background .15s, width .15s; }
+  .card-dot.on { background: var(--accent-btn); width: 26px; }
+
+  /* Screen 3: Practice */
+  .pip-head { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+  .chat-col { width: 100%; display: flex; flex-direction: column; gap: 14px; margin: auto 0; }
+  .chat-turn { width: 100%; display: flex; flex-direction: column; align-items: flex-start; gap: 4px; }
+  .chat-turn.is-user { align-items: flex-end; }
+  .bubble { max-width: 86%; padding: 13px 16px; border-radius: 18px; font-size: 15px; line-height: 1.42; }
+  .bubble-pip { background: var(--accent-soft); border-bottom-left-radius: 6px; }
+  .bubble-user { background: var(--soft); border: 1px solid var(--border); border-bottom-right-radius: 6px; }
+  .sender-tag { font-size: 12px; font-weight: 600; color: var(--muted); padding: 0 4px; }
+
+  /* Screen 4: Stuck / Wing tap */
+  .wing-stage { display: flex; flex-direction: column; align-items: center; gap: 18px; margin: auto 0; width: 100%; }
+  .wing-btn { padding: 10px 18px; border-radius: 22px; transition: background .15s; }
+  .wing-btn:hover { background: var(--soft); }
+  .starter-slot { min-height: 70px; width: 100%; display: grid; place-items: center; }
+  .starter-pill { width: 100%; padding: 15px 18px; border-radius: 16px; background: #fff; border: 2px solid var(--accent-btn); text-align: center; font-size: 16px; font-weight: 600; opacity: 0; transform: translateY(6px); transition: opacity .2s ease, transform .2s ease; }
+  .starter-pill.shown { opacity: 1; transform: translateY(0); }
+
+  /* Screen 5: The Wow — Pip echoes your line */
+  .echo-stage { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 12px; margin: auto 0; }
+  .echo-bubble { position: relative; width: 100%; background: var(--accent-soft); border: 2px solid var(--accent-btn); border-radius: 18px; padding: 16px 18px; display: flex; flex-direction: column; gap: 6px; }
+  .echo-bubble::before { content: ""; position: absolute; top: -10px; left: 50%; width: 16px; height: 16px; background: var(--accent-soft); border-left: 2px solid var(--accent-btn); border-top: 2px solid var(--accent-btn); transform: translateX(-50%) rotate(45deg); }
+  .echo-kicker { font-size: 12.5px; font-weight: 700; color: var(--accent-ink); }
+  .echo-text { font-size: 17px; font-weight: 650; line-height: 1.4; color: var(--ink); }
+  .draft-box { width: 100%; background: var(--soft); border: 1px solid var(--border); border-radius: 14px; padding: 12px 16px; display: flex; flex-direction: column; gap: 4px; color: var(--muted); }
+  .draft-kicker { font-size: 12px; font-weight: 650; }
+  .draft-text { font-size: 13.5px; line-height: 1.4; }
+
+  /* Screen 6: Send for real + Mock WhatsApp */
+  .s6-ready, .s6-wa { width: 100%; height: 100%; display: flex; flex-direction: column; justify-content: space-between; align-items: center; }
+  .s6-ready.hidden, .s6-wa.hidden { display: none; }
+  .quote-card { width: 100%; background: #fff; border: 1.5px solid var(--border); border-radius: 16px; padding: 18px; font-size: 16px; line-height: 1.45; }
+  .s6-wa { background: var(--wa-bg); align-items: stretch; }
+  .wa-head { background: var(--phone); border-bottom: 1px solid var(--border); padding: 12px 14px; display: flex; align-items: center; gap: 10px; }
+  .wa-back { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; }
+  .wa-avatar { width: 36px; height: 36px; border-radius: 50%; background: var(--accent-soft); color: var(--accent-ink); font-weight: 700; font-size: 14px; display: grid; place-items: center; }
+  .wa-name { font-size: 15px; font-weight: 700; line-height: 1.2; }
+  .wa-sub { font-size: 12px; color: var(--muted); }
+  .wa-body { flex: 1; padding: 18px 14px; display: flex; flex-direction: column; gap: 10px; position: relative; }
+  .wa-sent-msg { align-self: flex-end; max-width: 82%; background: #DCF4DF; border: 1px solid #C6E8CB; padding: 10px 14px; border-radius: 14px 14px 4px 14px; font-size: 14.5px; line-height: 1.4; display: none; }
+  .wa-sent-msg.shown { display: block; }
+  .wa-pip-corner { position: absolute; right: 12px; bottom: 10px; }
+  .wa-compose { background: var(--wa-bar); border-top: 1px solid var(--border); padding: 10px 12px; display: flex; align-items: flex-end; gap: 8px; }
+  .wa-input { flex: 1; background: #fff; border: 1px solid var(--border); border-radius: 20px; padding: 10px 14px; font-size: 14px; line-height: 1.35; min-height: 40px; }
+  .wa-input.is-empty { color: var(--muted); }
+  .wa-send { width: 40px; height: 40px; flex: none; border-radius: 50%; background: var(--accent-btn); color: #fff; display: grid; place-items: center; }
+
+  /* Safety still screen (branch, not last screen) */
+  .screen-safety { background: var(--phone); padding: 30px 24px 18px; transform: none; transition: opacity .15s ease, visibility 0s linear .15s; }
+  .screen-safety.active { transition: opacity .15s ease, visibility 0s; }
+  .crisis-list { width: 100%; display: flex; flex-direction: column; gap: 10px; margin: auto 0; }
+  .crisis-btn { width: 100%; padding: 14px 16px; border-radius: 14px; background: #fff; border: 1.5px solid #C9CEC9; display: flex; justify-content: space-between; align-items: center; font-size: 15.5px; font-weight: 650; }
+  .crisis-btn:hover { background: var(--soft); }
+  .crisis-meta { font-size: 12.5px; font-weight: 500; color: var(--muted); }
+  .crisis-note { min-height: 20px; font-size: 13px; color: var(--muted); text-align: center; }
+
+  /* Footer pager + safety link */
+  .footer { flex: none; padding: 10px 20px 16px; display: flex; align-items: center; justify-content: space-between; background: var(--phone); border-top: 1px solid var(--soft); }
+  .dots { display: flex; gap: 4px; align-items: center; }
+  .dot { width: 18px; height: 24px; display: grid; place-items: center; border-radius: 8px; }
+  .dot::before { content: ""; width: 8px; height: 8px; border-radius: 99px; background: var(--border); transition: width .18s, background .18s; }
+  .dot[aria-current="step"] { width: 28px; }
+  .dot[aria-current="step"]::before { width: 20px; background: var(--accent-btn); }
+  .help-link { font-size: 12.5px; font-weight: 600; color: var(--muted); text-decoration: underline; text-underline-offset: 3px; padding: 4px 2px; }
+  .help-link:hover { color: var(--ink); }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+  }
+</style>
+</head>
+<body>
+<main class="phone" aria-label="Parrot First wireframe">
+  <div class="stage" id="stage">
+    <!-- 1. Pick who -->
+    <section class="screen active" data-screen="0" aria-label="Pick who">
+      <div class="s1-head">
+        <p class="role-label">Pip · practice partner · not mindline</p>
+        <h1 class="title">who to text?</h1>
+      </div>
+      <div class="s1-cluster">
+        <div class="perch-stack">
+          <div class="pip-wrap" data-pip="perched"></div>
+          <button class="round-choice hero selected" data-who="counsellor" type="button">
+            <span>counsellor</span>
+          </button>
+        </div>
+        <div class="round-row">
+          <button class="round-choice" data-who="mindline" type="button"><span>mindline</span><span class="round-sub">1771</span></button>
+          <button class="round-choice" data-who="mum" type="button"><span>mum</span></button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. What happens next -->
+    <section class="screen" data-screen="1" aria-label="What happens next">
+      <h2 class="title">what happens next</h2>
+      <div class="deck-wrap">
+        <div class="deck" id="deck" aria-label="Three swipeable cards">
+          <button class="card is-front" type="button" data-card="0">
+            <svg width="44" height="44" viewBox="0 0 44 44" fill="none" aria-hidden="true">
+              <path d="M9 19h26M14 19l2-7h12l2 7" stroke="#1F7A32" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+              <circle cx="16.5" cy="27.5" r="4.5" stroke="#1F7A32" stroke-width="2.2"/>
+              <circle cx="27.5" cy="27.5" r="4.5" stroke="#1F7A32" stroke-width="2.2"/>
+              <path d="M21 27.5h2" stroke="#1F7A32" stroke-width="2.2" stroke-linecap="round"/>
+            </svg>
+            <span class="card-label">anonymous is ok</span>
+          </button>
+          <button class="card" type="button" data-card="1">
+            <svg width="44" height="44" viewBox="0 0 44 44" fill="none" aria-hidden="true">
+              <rect x="7" y="10" width="30" height="22" rx="8" stroke="#1F7A32" stroke-width="2.2"/>
+              <path d="M13 18c2.5-2 5 2 7.5 0s5 2 7.5 0M13 24h11" stroke="#1F7A32" stroke-width="2.2" stroke-linecap="round"/>
+            </svg>
+            <span class="card-label">no right words</span>
+          </button>
+          <button class="card" type="button" data-card="2">
+            <svg width="44" height="44" viewBox="0 0 44 44" fill="none" aria-hidden="true">
+              <path d="M9 15a6 6 0 0 1 6-6h14a6 6 0 0 1 6 6v10a6 6 0 0 1-6 6H18l-6 4v-4a6 6 0 0 1-3-5.2V15Z" stroke="#1F7A32" stroke-width="2.2" stroke-linejoin="round"/>
+              <circle cx="17.5" cy="20" r="1.5" fill="#1F7A32"/><circle cx="22" cy="20" r="1.5" fill="#1F7A32"/><circle cx="26.5" cy="20" r="1.5" fill="#1F7A32"/>
+            </svg>
+            <span class="card-label">just a text</span>
+          </button>
+        </div>
+        <div class="card-dots" aria-hidden="true">
+          <span class="card-dot on"></span><span class="card-dot"></span><span class="card-dot"></span>
+        </div>
+      </div>
+      <button class="btn-primary" data-next type="button">practise with Pip</button>
+    </section>
+
+    <!-- 3. Practice -->
+    <section class="screen" data-screen="2" aria-label="Practice with Pip">
+      <div class="pip-head">
+        <p class="role-label">Pip · practice partner · not mindline</p>
+        <div class="pip-wrap" data-pip="headset"></div>
+      </div>
+      <div class="chat-col">
+        <div class="chat-turn">
+          <span class="sender-tag">Pip</span>
+          <div class="bubble bubble-pip" id="pipPrompt">practice for counsellor. try any words.</div>
+        </div>
+        <div class="chat-turn is-user">
+          <span class="sender-tag">you</span>
+          <div class="bubble bubble-user" id="userDraft">um hi i don't know if this counts but i haven't been ok</div>
+        </div>
+      </div>
+      <button class="btn-primary" data-next type="button">need a starter</button>
+    </section>
+
+    <!-- 4. Stuck / Wing tap -->
+    <section class="screen" data-screen="3" aria-label="Stuck wing starter">
+      <p class="role-label">Pip · practice partner · not mindline</p>
+      <div class="wing-stage">
+        <h2 class="title">tap Pip's wing</h2>
+        <button class="wing-btn" id="wingBtn" type="button" aria-label="Tap Pip's wing for a 5-word starter">
+          <div class="pip-wrap" data-pip="wing"></div>
+        </button>
+        <div class="starter-slot" aria-live="polite">
+          <div class="starter-pill" id="starterPill">Hi, I haven't felt okay...</div>
+        </div>
+      </div>
+      <button class="btn-primary" id="s4Next" type="button">hear it back</button>
+    </section>
+
+    <!-- 5. The wow -->
+    <section class="screen" data-screen="4" aria-label="Pip echoes your line">
+      <p class="role-label">Pip · practice partner · not mindline</p>
+      <div class="echo-stage">
+        <div class="pip-wrap" data-pip="echo"></div>
+        <div class="echo-bubble">
+          <h2 class="echo-kicker">your words, 2nd try</h2>
+          <p class="echo-text" id="cmpBest">Hi, I haven't been okay lately. Can we talk?</p>
+        </div>
+        <div class="draft-box">
+          <span class="draft-kicker">before</span>
+          <p class="draft-text" id="cmpFirst">um hi i don't know if this counts but i haven't been ok</p>
+        </div>
+      </div>
+      <button class="btn-primary" data-next type="button">ready to send</button>
+    </section>
+
+    <!-- 6. Send for real -> Mock WhatsApp (final screen of flow) -->
+    <section class="screen" data-screen="5" id="screen6" aria-label="Send for real">
+      <div class="s6-ready" id="s6Ready">
+        <div class="s1-head">
+          <p class="role-label">Pip · practice partner · not mindline</p>
+          <h2 class="title">send for real</h2>
+        </div>
+        <div class="pip-wrap" data-pip="ready"></div>
+        <div class="quote-card" id="sendPreview">Hi, I haven't been okay lately. Can we talk?</div>
+        <button class="btn-primary" id="copyOpenBtn" type="button">copy &amp; open WhatsApp</button>
+      </div>
+      <div class="s6-wa hidden" id="s6Wa">
+        <div class="wa-head">
+          <button class="wa-back" id="waBack" type="button" aria-label="Back to copy button">
+            <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M12.5 4.5 7 10l5.5 5.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+          <div class="wa-avatar" id="waAvatar" aria-hidden="true">M</div>
+          <div>
+            <div class="wa-name" id="waTitle">school counsellor</div>
+            <div class="wa-sub" id="waSub">WhatsApp</div>
+          </div>
+        </div>
+        <div class="wa-body">
+          <div class="wa-sent-msg" id="waSentMsg"></div>
+          <div class="wa-pip-corner" data-pip="wave"></div>
+        </div>
+        <div class="wa-compose">
+          <div class="wa-input" id="waInput">Hi, I haven't been okay lately. Can we talk?</div>
+          <button class="wa-send" id="waSendBtn" type="button" aria-label="Send message">
+            <svg width="18" height="18" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M3 10.2 16.8 4 13 17l-3.4-4.5L3 10.2Z" fill="currentColor"/></svg>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Safety still screen (branch reachable from every screen) -->
+    <section class="screen screen-safety" data-screen="safety" aria-label="Talk to a person now">
+      <div class="pip-wrap" data-pip="still"></div>
+      <h2 class="title">talk to a person now</h2>
+      <div class="crisis-list">
+        <button class="crisis-btn" data-crisis="call 1767 · 24h helpline" type="button"><span>SOS 1767</span><span class="crisis-meta">24h call</span></button>
+        <button class="crisis-btn" data-crisis="WhatsApp 9151 1767 · 24h text" type="button"><span>SOS CareText</span><span class="crisis-meta">WhatsApp 9151 1767</span></button>
+        <button class="crisis-btn" data-crisis="call 1771 or WhatsApp 6669 1771 · 24h" type="button"><span>mindline 1771</span><span class="crisis-meta">24h call &amp; text</span></button>
+        <button class="crisis-btn" data-crisis="call 995 · emergency ambulance" type="button"><span>995</span><span class="crisis-meta">emergency</span></button>
+      </div>
+      <div class="crisis-note" id="crisisNote" aria-live="polite"></div>
+      <button class="btn-ghost" id="safetyBack" type="button">← back</button>
+    </section>
+  </div>
+
+  <footer class="footer" id="footer">
+    <nav class="dots" id="dots" aria-label="Flow screens"></nav>
+    <button class="help-link" id="helpLink" type="button">talk to a person now</button>
+  </footer>
+</main>
+
+<script>
+(() => {
+  const PATHS = {
+    mindline: {
+      prompt: "practice for mindline. try any words.",
+      draft: "um hi i don't know if this counts but i haven't been ok",
+      best: "Hi, I haven't been okay lately. Can we talk?",
+      starters: ["Hi, I haven't felt okay...", "Hey, can we talk?"],
+      cta: "copy & open WhatsApp", waTitle: "mindline 1771", waSub: "WhatsApp", waAvatar: "M"
+    },
+    counsellor: {
+      prompt: "practice for counsellor. try any words.",
+      draft: "um hi i don't know if this counts but i haven't been ok",
+      best: "Hi, I've struggled since H2 Chem prelims. Can we meet?",
+      starters: ["Hi, can we meet soon?", "Struggling since H2 Chem prelims."],
+      cta: "copy & open message", waTitle: "school counsellor", waSub: "message", waAvatar: "C"
+    },
+    mum: {
+      prompt: "eat already?",
+      draft: "um yeah... i haven't been ok since prelims",
+      best: "Mum, I haven't been okay since prelims. Can I see someone?",
+      starters: ["Mum, can we talk tonight?", "I haven't been okay lately."],
+      cta: "copy & open WhatsApp", waTitle: "mum", waSub: "WhatsApp", waAvatar: "M"
+    }
+  };
+
+  const PIP_LABELS = {
+    perched: "Pip the green parrot, practice partner, perched and ready",
+    headset: "Pip the practice partner wearing an oversized headset, listening",
+    wing: "Pip wearing a headset, lifting a wing to offer a starter",
+    echo: "Pip wearing a headset, proudly bouncing and echoing your line",
+    ready: "Pip without a headset, waving to cheer you on",
+    wave: "Pip waving goodbye from the corner",
+    still: "Pip sitting still and quiet"
+  };
+
+  function pipSVG(mode) {
+    const still = mode === "still", small = mode === "wave";
+    const headset = mode === "headset" || mode === "wing" || mode === "echo";
+    const size = small ? 60 : 114;
+    const body = still ? "#98A19B" : "#2F9E44", belly = still ? "#CDD3CF" : "#C4EBC9";
+    const wing = still ? "#828B85" : "#207A33", beak = still ? "#6F7872" : "#E89B2C";
+    const beakDark = still ? "#5E6661" : "#C97D16", eye = still ? "#4F5752" : "#1B241E";
+    const wrapCls = still ? "" : mode === "echo" ? "pip-bounce" : "pip-bob";
+    const tilt = mode === "perched" ? ' transform="rotate(-3 58 64)"' : mode === "wing" ? ' transform="rotate(3 58 64)"' : "";
+
+    const rWingCls = mode === "wing" ? "pip-beckon" : (mode === "wave" || mode === "ready") ? "pip-wave-wing" : "";
+    const rWingPos = mode === "echo" ? ' transform="rotate(-48 83 63)"' : "";
+    const lWingPos = mode === "echo" ? ' transform="rotate(42 33 63)"' : "";
+
+    const eyes = mode === "echo"
+      ? `<path d="M43 52q4.5-6 9 0M64 52q4.5-6 9 0" stroke="${eye}" stroke-width="3" stroke-linecap="round" fill="none"/>`
+      : still
+      ? `<path d="M43 52q4 3.5 8 0M65 52q4 3.5 8 0" stroke="${eye}" stroke-width="2.5" stroke-linecap="round" fill="none"/>`
+      : `<circle cx="48" cy="51" r="4.8" fill="${eye}"/><circle cx="49.6" cy="49.2" r="1.6" fill="#fff"/>
+         <circle cx="68" cy="51" r="4.8" fill="${eye}"/><circle cx="69.6" cy="49.2" r="1.6" fill="#fff"/>`;
+
+    const cheeks = still ? "" : `<circle cx="40" cy="59" r="3.4" fill="#F2B8A2" opacity=".75"/><circle cx="76" cy="59" r="3.4" fill="#F2B8A2" opacity=".75"/>`;
+
+    const beakPath = mode === "echo"
+      ? `<path d="M53 56c3-3 7-3 10 0 1 3-2 6-5 6.5-3-.5-6-3.5-5-6.5Z" fill="${beak}"/>
+         <path d="M54.5 62c2 3.5 5 3.5 7 0Z" fill="${beakDark}"/>`
+      : `<path d="M53 57c3-3 7-3 10 0 1 4-2 9-5 10-3-1-6-6-5-10Z" fill="${beak}"/>
+         <path d="M55 62c2 1.5 4 1.5 6 0" stroke="${beakDark}" stroke-width="1.4" stroke-linecap="round" fill="none"/>`;
+
+    const band = headset ? `
+      <path d="M24 53a34 34 0 0 1 68 0" stroke="#232D26" stroke-width="5.5" stroke-linecap="round" fill="none"/>
+      <rect x="16" y="45" width="13" height="22" rx="6.5" fill="#232D26"/>
+      <rect x="87" y="45" width="13" height="22" rx="6.5" fill="#232D26"/>
+      <path d="M90 65c-4 9-14 11-23 9" stroke="#232D26" stroke-width="2.6" stroke-linecap="round" fill="none"/>
+      <circle cx="66" cy="74" r="3" fill="#232D26"/>` : "";
+
+    const echo = mode === "echo" ? `
+      <path d="M18 39a18 18 0 0 0 0 26M98 39a18 18 0 0 1 0 26" stroke="#1F7A32" stroke-width="2.6" stroke-linecap="round" fill="none" opacity=".85"/>
+      <path class="echo-outer" d="M9 32a28 28 0 0 0 0 40M107 32a28 28 0 0 1 0 40" stroke="#2F9E44" stroke-width="2.2" stroke-linecap="round" fill="none"/>` : "";
+
+    const wingCue = mode === "wing" ? `<path d="M103 66c3 3 4 7 2 11M109 64c3.5 4 4.5 9 2.5 14" stroke="#1F7A32" stroke-width="2.2" stroke-linecap="round" fill="none"/>` : "";
+
+    return `<svg class="pip-svg" width="${size}" height="${size}" viewBox="0 0 116 116" role="img" aria-label="${PIP_LABELS[mode]}">${echo}${wingCue}<g class="${wrapCls}"><g${tilt}>
+      <path d="M50 91l-5 10 9-4 5 5 4-9Z" fill="${wing}"/><path d="M51 35c0-8 5-13 10-10-2 3-1 6 1 9 2-4 6-6 9-3-2 2-2 5-1 8Z" fill="${body}"/>
+      <ellipse cx="58" cy="64" rx="30" ry="31" fill="${body}"/><ellipse cx="58" cy="73" rx="19" ry="19" fill="${belly}"/>
+      <path class="${rWingCls}" data-wing${rWingPos} d="M83 56c12 4 14 20 4 27-6 4-11-1-10-10 1-8 2-14 6-17Z" fill="${wing}"/>
+      <path${lWingPos} d="M33 56c-12 4-14 20-4 27 6 4 11-1 10-10-1-8-2-14-6-17Z" fill="${wing}"/>
+      ${cheeks}${eyes}${beakPath}<path d="M47 94v7M52 94v7M64 94v7M69 94v7" stroke="${beak}" stroke-width="3" stroke-linecap="round"/>${band}
+    </g></g></svg>`;
+  }
+
+  document.querySelectorAll("[data-pip]").forEach(el => { el.innerHTML = pipSVG(el.dataset.pip); });
+  const $ = id => document.getElementById(id), screens = [...document.querySelectorAll(".screen")];
+  const deck = $("deck"), cards = [...deck.querySelectorAll(".card")], cardDots = [...document.querySelectorAll(".card-dot")];
+  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+  let idx = 0, lastMain = 0, who = "counsellor", waOpen = false, wingTapped = false, starterIdx = 0;
+
+  const dots = Array.from({ length: 6 }, (_, i) => {
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "dot"; b.setAttribute("aria-label", `Screen ${i + 1}`);
+    b.addEventListener("click", () => go(i));
+    $("dots").appendChild(b); return b;
+  });
+
+  function applyWho(key) {
+    who = key; const p = PATHS[key];
+    document.querySelectorAll("[data-who]").forEach(b => b.classList.toggle("selected", b.dataset.who === key));
+    $("pipPrompt").textContent = p.prompt; $("userDraft").textContent = p.draft;
+    $("cmpFirst").textContent = p.draft; $("cmpBest").textContent = p.best;
+    $("sendPreview").textContent = p.best; $("copyOpenBtn").textContent = p.cta;
+    $("waTitle").textContent = p.waTitle; $("waSub").textContent = p.waSub; $("waAvatar").textContent = p.waAvatar;
+    $("waInput").textContent = p.best; $("waInput").classList.remove("is-empty"); $("waSentMsg").classList.remove("shown");
+    wingTapped = false; starterIdx = 0;
+    $("starterPill").textContent = p.starters[0]; $("starterPill").classList.remove("shown");
+  }
+
+  function setWa(open) {
+    waOpen = open;
+    if (open) { $("waInput").textContent = PATHS[who].best; $("waInput").classList.remove("is-empty"); $("waSentMsg").classList.remove("shown"); }
+    $("s6Ready").classList.toggle("hidden", open); $("s6Wa").classList.toggle("hidden", !open); $("screen6").classList.toggle("is-wa", open);
+  }
+
+  function go(next) {
+    if (next < 0 || next > 6) return;
+    if (idx < 6) lastMain = idx;
+    idx = next;
+    screens.forEach((s, i) => { const on = i === idx; s.classList.toggle("active", on); s.inert = !on; s.setAttribute("aria-hidden", String(!on)); });
+    $("footer").style.display = idx === 6 ? "none" : "flex";
+    dots.forEach((d, i) => i === idx ? d.setAttribute("aria-current", "step") : d.removeAttribute("aria-current"));
+    if (idx !== 5) setWa(false);
+  }
+
+  function tapWing() {
+    const p = PATHS[who];
+    if (wingTapped) starterIdx = (starterIdx + 1) % p.starters.length;
+    wingTapped = true; $("starterPill").textContent = p.starters[starterIdx]; $("starterPill").classList.add("shown");
+    const wing = document.querySelector("#wingBtn [data-wing]");
+    if (wing) { wing.classList.remove("pip-beckon", "pip-wing-hop"); void wing.getBoundingClientRect(); wing.classList.add("pip-wing-hop"); }
+  }
+
+  function stepForward() { if (idx === 6) return; if (idx === 3 && !wingTapped) return tapWing(); if (idx === 5 && !waOpen) return setWa(true); if (idx < 5) go(idx + 1); }
+  function stepBack() { if (idx === 6) return go(lastMain); if (idx === 5 && waOpen) return setWa(false); if (idx > 0) go(idx - 1); }
+
+  document.querySelectorAll("[data-who]").forEach(b => b.addEventListener("click", () => { applyWho(b.dataset.who); go(1); }));
+  document.querySelectorAll("[data-next]").forEach(b => b.addEventListener("click", stepForward));
+  $("wingBtn").addEventListener("click", tapWing);
+  $("s4Next").addEventListener("click", () => go(4));
+  $("copyOpenBtn").addEventListener("click", () => { if (navigator.clipboard?.writeText) navigator.clipboard.writeText(PATHS[who].best).catch(() => {}); setWa(true); });
+  $("waBack").addEventListener("click", () => setWa(false));
+  $("waSendBtn").addEventListener("click", () => { $("waSentMsg").textContent = PATHS[who].best; $("waSentMsg").classList.add("shown"); $("waInput").textContent = "sent"; $("waInput").classList.add("is-empty"); });
+  $("helpLink").addEventListener("click", () => { $("crisisNote").textContent = ""; go(6); });
+  $("safetyBack").addEventListener("click", () => go(lastMain));
+  document.querySelectorAll("[data-crisis]").forEach(b => b.addEventListener("click", () => { $("crisisNote").textContent = b.dataset.crisis; }));
+
+  deck.addEventListener("scroll", () => {
+    const mid = deck.scrollLeft + deck.clientWidth / 2; let best = 0, dist = Infinity;
+    cards.forEach((c, i) => { const d = Math.abs(c.offsetLeft + c.offsetWidth / 2 - mid); if (d < dist) { dist = d; best = i; } });
+    cards.forEach((c, i) => c.classList.toggle("is-front", i === best));
+    cardDots.forEach((d, i) => d.classList.toggle("on", i === best));
+  }, { passive: true });
+  cards.forEach((c, i) => c.addEventListener("click", () => cards[(i + 1) % cards.length].scrollIntoView({ behavior: reducedMotion.matches ? "auto" : "smooth", inline: "center", block: "nearest" })));
+
+  $("stage").addEventListener("click", e => { if (idx !== 6 && !e.target.closest("button, .deck, .wa-compose, .wa-head")) stepForward(); });
+  document.addEventListener("keydown", e => {
+    if (e.key === "ArrowRight") { e.preventDefault(); stepForward(); }
+    if (e.key === "ArrowLeft") { e.preventDefault(); stepBack(); }
+    if (e.key === "Escape" && idx === 6) { e.preventDefault(); go(lastMain); }
+  });
+  applyWho("counsellor"); go(0);
+})();
+</script>
+</body>
+</html>
